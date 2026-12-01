@@ -115,7 +115,7 @@ append = TRUE", {
   )
 })
 
-test_that(".set_worker appends new detections properly and appends the log", {
+test_that(".set_worker appends new records properly and appends the log", {
   x <- make_det(
     datetime = rep(round(Sys.time()), 10),
     receiver_serial = letters[1:10],
@@ -134,7 +134,7 @@ test_that(".set_worker appends new detections properly and appends the log", {
   blank_ato <- .set_worker(blank_ato, y, append = TRUE)
   expect_equal(
     get_log(blank_ato)$log[2],
-    "Appended 10 new detections to the @det slot."
+    "Appended 10 new records to the @det slot."
   )
 })
 
@@ -160,7 +160,7 @@ test_that(".set_worker overwrites and logs overwrite when appened = FALSE", {
 
   expect_equal(
     get_log(blank_ato)$log[2],
-    "Overwrote the @det slot with 10 detections."
+    "Overwrote the @det slot with 10 records."
   )
 })
 
