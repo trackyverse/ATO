@@ -96,11 +96,13 @@ append = TRUE", {
     model = "V16"
   )
 
-  y <- make_det(
-    datetime = rep(round(Sys.time()), 10),
-    receiver_serial = letters[1:10],
-    transmitter = paste0(LETTERS[1:10], "-", 1:10),
-    tz = "America/Halifax"
+  y <- make_tag(
+    transmitter = LETTERS[6:10],
+    activation_datetime = rep(
+      as.POSIXct("2026-12-01 09:08:00", tz = "America/Toronto"),
+      5
+    ),
+    units = "m"
   )
 
   blank_ato <- init_ato()
@@ -108,13 +110,12 @@ append = TRUE", {
 
   expect_error(
     .set_worker(blank_ato, y, append = TRUE),
-    "append is set to TRUE but column names of new detection data don't match the column names in @det.",
+    "append is set to TRUE but column names of new detection data don't match the column names in @tag.",
     fixed = TRUE
   )
 })
 
-test_that(".set_worker errors out properly  
-append = TRUE", {
+test_that(".set_worker appends new detections properly and appends the log", {
   x <- make_det(
     datetime = rep(round(Sys.time()), 10),
     receiver_serial = letters[1:10],
@@ -130,11 +131,11 @@ append = TRUE", {
 
   blank_ato <- init_ato()
   det(blank_ato) <- x
-
-  # any(colnames(y) %in% colnames(slot(blank_ato, "det")))
-  # any(colnames(slot(blank_ato, "det")) %in% colnames(y))
-
-  # .set_worker(blank_ato, y, append = TRUE)
+  blank_ato <- .set_worker(blank_ato, y, append = TRUE)
+  expect_equal(
+    get_log(blank_ato)$log[2],
+    "Appended 10 new detections to the @det slot."
+  )
 })
 
 
