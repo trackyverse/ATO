@@ -2,6 +2,9 @@ start_test()
 
 # # TESTS START HERE ----
 # # --------------------
+
+# -------
+# ------- start of ato_table_test_global() -----
 # built by MOB
 test_that("global table types are set", {
   initial_table_type <- options()$ATO_table_type
@@ -65,6 +68,8 @@ to something that isn't `data.table`, `tibble`, or `data.frame` then error", {
     fixed = TRUE
   )
 })
+# ----- end of ato_table_test_global() ----
+
 # # TESTS END HERE ------
 # # ---------------------
 
