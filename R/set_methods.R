@@ -248,7 +248,7 @@ setMethod(
 
   if (append) {
     check1 <- any(colnames(value) %in% colnames(slot(x, target)))
-    check2 <- any(colnames(value) %in% colnames(slot(x, target)))
+    check2 <- any(colnames(slot(x, target)) %in% colnames(value))
     if (check1 | check2) {
       stop(
         "append is set to TRUE but column names of new detection data",
