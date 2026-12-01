@@ -67,6 +67,7 @@ setMethod("table_type", "ATO", function(x, expect) {
         "ATO (",
         tbl,
         ") is not of expected table type (",
+        expect,
         ").",
         call. = FALSE
       )
