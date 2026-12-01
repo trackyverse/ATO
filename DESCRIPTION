@@ -1,7 +1,12 @@
 Package: ATO
 Title: Animal Tracking Object Class
 Version: 0.0.0.9006
-Authors@R: c(person("Hugo", "Flávio", role = c("aut", "cre"), email = "hflavio@dal.ca"))
+Authors@R: c(person("Hugo", "Flávio", role = c("aut", "cre"), email = "hflavio@dal.ca", 
+             comment = c(ORCID = "0000-0002-5174-1197")),
+             person("Michael", "O'Brien", email = "mike@obrien.page", role = "aut",
+            comment = c(ORCID = "0000-0003-1420-6395")),
+            person("Benjamin L.", "Hlina", email = "benjamin.hlina@gmail.com", role = "aut",
+            comment = c(ORCID = "0000-0002-4178-4900")))
 Description: Class and methods to create, edit, and expand an ATO.
 License: GPL-3
 Encoding: UTF-8

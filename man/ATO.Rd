@@ -70,11 +70,13 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Hugo Flávio \email{hflavio@dal.ca}
+\strong{Maintainer}: Hugo Flávio \email{hflavio@dal.ca} (\href{https://orcid.org/0000-0002-5174-1197}{ORCID})
 
 Authors:
 \itemize{
-  \item Hugo Flávio \email{hflavio@dal.ca}
+  \item Hugo Flávio \email{hflavio@dal.ca} (\href{https://orcid.org/0000-0002-5174-1197}{ORCID})
+  \item Michael O'Brien \email{mike@obrien.page} (\href{https://orcid.org/0000-0003-1420-6395}{ORCID})
+  \item Benjamin L. Hlina \email{benjamin.hlina@gmail.com} (\href{https://orcid.org/0000-0002-4178-4900}{ORCID})
 }
 
 }
