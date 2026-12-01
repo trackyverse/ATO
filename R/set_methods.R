@@ -245,7 +245,7 @@ setMethod(
   }
 
   value <- .check_column_tzones(value, tzone(x))
-
+  n <- nrow(value)
   if (append) {
     check1 <- !all(colnames(value) %in% colnames(slot(x, target)))
     check2 <- !all(colnames(slot(x, target)) %in% colnames(value))
@@ -266,8 +266,11 @@ setMethod(
       x,
       "log",
       "Appended ",
-      nrow(value),
-      " new detections to the @",
+      n,
+      " new ",
+      "record",
+      .s(n),
+      " to the @",
       target,
       " slot."
     )
@@ -279,8 +282,10 @@ setMethod(
         "Overwrote the @",
         target,
         " slot with ",
-        nrow(value),
-        " detections."
+        n,
+        " record",
+        .s(n),
+        "."
       )
     } else {
       x <- log_event(
@@ -289,8 +294,10 @@ setMethod(
         "Set a new @",
         target,
         " slot with ",
-        nrow(value),
-        " detections."
+        n,
+        " record",
+        .s(n),
+        "."
       )
     }
     slot(x, target) <- value
