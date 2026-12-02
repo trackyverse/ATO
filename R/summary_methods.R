@@ -84,7 +84,7 @@ setMethod("summary", "ATO_dep", function(object) {
   )
 
   if (det_check | beacon_check) {
-    zero_link <- rep(FALSE, nrow(object))
+    zero_link <- rep(TRUE, nrow(object))
     if (det_check) {
       zero_link <- zero_link & object$n_det == 0
     } else {
