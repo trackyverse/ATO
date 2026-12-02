@@ -211,15 +211,17 @@ test_that("summary() displays the percentage of deployments without detections",
 
   expect_output(
     summary(depl),
-    "- 1 deployment with no detections (50%)",
+    " - 1 deployment with no detections (50%)\n",
     fixed = TRUE
   )
 })
 
 
+# ------ start summary() tests for ATO_det ------
 test_that("summary() displays the correct info in @det slot", {
   dets <- get_det(example_ato)
 })
+# ------ end summary() tests for ATO_det ------
 # # TESTS END HERE ------
 # # ---------------------
 
