@@ -86,12 +86,13 @@ setMethod("summary", "ATO_dep", function(object) {
   if (det_check | beacon_check) {
     zero_link <- rep(TRUE, nrow(object))
     if (det_check) {
-      zero_link <- zero_link & object$n_det == 0
+      zero_link <- zero_link & object$n_det %in% 0
     } else {
       cat(" - Not yet matched to @det\n")
     }
     if (beacon_check) {
-      zero_link <- zero_link & object$n_beacon_det == 0
+      zero_link <- zero_link &
+        (is.na(object$n_beacon_det) | object$n_beacon_det %in% 0)
     } else {
       # already said above
       # cat(" - Not yet matched to @det\n")
@@ -102,7 +103,7 @@ setMethod("summary", "ATO_dep", function(object) {
         sum(zero_link),
         " deployment",
         .s(sum(zero_link)),
-        "with no detections (",
+        " with no detections (",
         .dyn_round(sum(zero_link) / nrow(object) * 100, 3),
         "%)\n",
         sep = ""
