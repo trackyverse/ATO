@@ -334,7 +334,7 @@ setMethod("summary", "ATO_obs", function(object) {
   }
   n <- sum(object$terminal)
   if (n) {
-    cat(" -", sum(object$terminal), " observations are terminal\n", sep = "")
+    cat(" - ", sum(object$terminal), " observations are terminal\n", sep = "")
   } else {
     cat(" - No terminal observations\n")
   }
