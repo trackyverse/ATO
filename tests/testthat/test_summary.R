@@ -415,6 +415,128 @@ tag_match is NA from ATO_det", {
     fixed = TRUE
   )
 })
+# ----- end of test for summary() for ATO_det -----
+# ----- start of test for summary() for ATO_obs -----
+
+test_that("summary() displays not matched obs message when not matched to tag", {
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5]
+  )
+  x <- make_obs(
+    datetime = rep(Sys.time(), 10),
+    transmitter = c(paste0(LETTERS[1:5], "-", 1:5), rep(NA, 5)),
+    animal = c(rep(NA, 5), letters[6:10]),
+    terminal = c(rep(FALSE, 5), rep(TRUE, 5)),
+    tz = "America/Halifax"
+  )
+
+  test_ato <- init_ato(
+    obs = x,
+    ani = an
+  )
+
+  ob <- get_obs(test_ato)
+
+  expect_output(
+    summary(ob),
+    " - Not yet matched to @tag",
+    fixed = TRUE
+  )
+})
+test_that("summary() displays not matched obs message when not matched to ani", {
+  x <- make_obs(
+    datetime = rep(Sys.time(), 10),
+    transmitter = c(tag(example_ato)$transmitter[1:10]),
+    animal = ani(example_ato)$animal[1:10],
+    terminal = c(rep(FALSE, 5), rep(TRUE, 5)),
+    tz = "America/Halifax"
+  )
+
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:11],
+    animal = ani(example_ato)$animal[1:11]
+  )
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:11],
+    release_datetime = ani(example_ato)$release_datetime[1:11]
+  )
+  test_ato <- init_ato(
+    obs = x,
+    tag = ta,
+    ani = an
+  )
+
+  ob <- get_obs(test_ato)
+
+  expect_output(
+    summary(ob),
+    " - Not yet matched to @ani",
+    fixed = TRUE
+  )
+})
+
+test_that("summary() displays stray obs when tag_match or ani_match has doens't match", {
+  x <- make_obs(
+    datetime = rep(Sys.time(), 12),
+    transmitter = c(tag(example_ato)$transmitter[11:22]),
+    animal = ani(example_ato)$animal[11:22],
+    terminal = c(rep(FALSE, 5), rep(TRUE, 7)),
+    tz = "America/Halifax"
+  )
+
+  ta <- make_tag(
+    transmitter = c(tag(example_ato)$transmitter[1:10], "12323"),
+    animal = c(ani(example_ato)$animal[1:10], "b")
+  )
+  an <- make_ani(
+    animal = c(ani(example_ato)$animal[1:10], "12323"),
+    release_datetime = c(ani(example_ato)$release_datetime[1:11])
+  )
+
+  test_ato <- init_ato(
+    obs = x,
+    tag = ta,
+    ani = an
+  )
+
+  test_ato
+
+  ob <- get_obs(test_ato)
+  summary(ob)
+  expect_output(
+    summary(ob),
+    " - 12 stray observations (100%)",
+    fixed = TRUE
+  )
+})
+
+test_that("summary() displays message when observations are terminal ", {
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5]
+  )
+  x <- make_obs(
+    datetime = rep(Sys.time(), 10),
+    transmitter = c(paste0(LETTERS[1:5], "-", 1:5), rep(NA, 5)),
+    animal = c(rep(NA, 5), letters[6:10]),
+    terminal = c(rep(FALSE, 5), rep(TRUE, 5)),
+    tz = "America/Halifax"
+  )
+
+  test_ato <- init_ato(
+    obs = x,
+    ani = an
+  )
+
+  ob <- get_obs(test_ato)
+
+  expect_output(
+    summary(ob),
+    " - 5 observations are terminal",
+    fixed = TRUE
+  )
+})
 
 
 # ------ end summary() tests for ATO_det ------
