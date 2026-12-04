@@ -511,6 +511,34 @@ test_that("summary() displays stray obs when tag_match or ani_match has doens't 
   )
 })
 
+test_that("summary() displays stray obs when we match tags and have no strays", {
+  x <- make_obs(
+    datetime = rep(Sys.time(), 10),
+    transmitter = c(tag(example_ato)$transmitter[1:10]),
+    animal = ani(example_ato)$animal[1:10],
+    terminal = c(rep(FALSE, 5), rep(TRUE, 5)),
+    tz = "America/Halifax"
+  )
+
+  ta <- make_tag(
+    transmitter = c(tag(example_ato)$transmitter[1:10]),
+    animal = c(ani(example_ato)$animal[1:10])
+  )
+
+  test_ato <- init_ato(
+    obs = x,
+    tag = ta
+  )
+
+  ob <- get_obs(test_ato)
+
+  expect_output(
+    summary(ob),
+    " - No stray observations",
+    fixed = TRUE
+  )
+})
+
 test_that("summary() displays message when observations are terminal ", {
   an <- make_ani(
     animal = ani(example_ato)$animal[1:5],
