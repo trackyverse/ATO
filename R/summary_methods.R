@@ -390,7 +390,7 @@ setMethod("summary", "ATO_tag", function(object) {
     if (n > 0) {
       cat(" - ", n, " never observed\n", sep = "")
     } else {
-      cat("- All observed\n")
+      cat(" - All observed\n")
     }
   } else {
     cat(" - Not yet matched to @obs\n")
