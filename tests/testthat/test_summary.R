@@ -217,7 +217,7 @@ test_that("summary() displays the percentage of deployments without detections",
   )
 })
 
-
+# ------ end summary() tests for ATO_dep ------
 # ------ start summary() tests for ATO_det ------
 test_that("summary() displays it hasn't matched @tag slot for ATO_det when 
 tag_match is missing from ATO_det", {
@@ -242,13 +242,7 @@ tag_match is missing from ATO_det", {
   an <- make_ani(
     animal = ani(example_ato)$animal[1:5],
     release_datetime = ani(example_ato)$release_datetime[1:5]
-    # n_obs = c(1:5)
   )
-
-  # ta <- make_tag(
-  #   transmitter = tag(example_ato)$transmitter[1:5],
-  #   animal = ani(example_ato)$animal[1:5]
-  # )
 
   test_ato <- init_ato(
     ani = an,
@@ -299,6 +293,7 @@ dep_match is missing from ATO_det", {
     fixed = TRUE
   )
 })
+
 test_that("summary() displays it hasn't matched @tag and @dep slot for ATO_det when 
 dep_match and tag_match is missing from ATO_det", {
   dets <- make_det(
@@ -329,6 +324,7 @@ dep_match and tag_match is missing from ATO_det", {
     fixed = TRUE
   )
 })
+
 test_that("summary() displays orphaned detections ATO_det when 
 dep_match is NA from ATO_det", {
   deploy <- make_dep(
@@ -372,6 +368,7 @@ dep_match is NA from ATO_det", {
     fixed = TRUE
   )
 })
+
 test_that("summary() displays stray transmitter ATO_det when 
 tag_match is NA from ATO_det", {
   deploy <- make_dep(
@@ -565,9 +562,145 @@ test_that("summary() displays message when observations are terminal ", {
     fixed = TRUE
   )
 })
+# ------ end summary() tests for ATO_obs ------
+# ------ start summary() tests for ATO_tag ------
+test_that("summary() produces failed matches for ATO_tag when ani object doesn't match", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    activation_datetime = tag(example_ato)$activation_datetime[1:5]
+  )
 
+  an <- make_ani(
+    animal = ani(example_ato)$animal[6:10],
+    release_datetime = ani(example_ato)$release_datetime[6:10]
+  )
 
-# ------ end summary() tests for ATO_det ------
+  test_ato <- init_ato(
+    tag = ta,
+    ani = an
+  )
+
+  tags <- get_tag(test_ato)
+  expect_output(
+    summary(tags),
+    " - 5 failed animal matches",
+    fixed = TRUE
+  )
+})
+
+test_that("summary() produces not yet matched to ani and det for ATO_tag", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    activation_datetime = tag(example_ato)$activation_datetime[1:5]
+  )
+
+  test_ato <- init_ato(
+    tag = ta
+  )
+
+  tags <- get_tag(test_ato)
+
+  expect_output(
+    summary(tags),
+    " - Not yet matched to @ani",
+    fixed = TRUE
+  )
+  expect_output(
+    summary(tags),
+    " - Not yet matched to @det",
+    fixed = TRUE
+  )
+})
+"summary() produces all detected for ATO_tag when ATO_det matches"
+test_that("summary() produces all detected for ATO_tag when ATO_det matches", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    activation_datetime = tag(example_ato)$activation_datetime[1:5]
+  )
+  dets <- make_det(
+    datetime = seq.POSIXt(
+      as.POSIXct("2024-01-01 00:00:00"),
+      as.POSIXct("2024-12-31 00:00:00"),
+      length.out = 5
+    ),
+    receiver_serial = dep(example_ato)$receiver_serial[4],
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    tz = "Europe/Copenhagen"
+  )
+
+  test_ato <- init_ato(
+    tag = ta,
+    det = dets
+  )
+
+  tags <- get_tag(test_ato)
+  summary(tags)
+  expect_output(
+    summary(tags),
+    " - All detected",
+    fixed = TRUE
+  )
+})
+
+test_that("summary() produces number of not observed for ATO_tag when n_obs is 0", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    activation_datetime = tag(example_ato)$activation_datetime[1:5]
+  )
+  x <- make_obs(
+    datetime = rep(Sys.time(), 4),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = c(rep(FALSE, 4)),
+    tz = "America/Halifax"
+  )
+
+  test_ato <- init_ato(
+    tag = ta,
+    obs = x
+  )
+
+  tags <- get_tag(test_ato)
+
+  expect_output(
+    summary(tags),
+    " - 1 never observed",
+    fixed = TRUE
+  )
+})
+test_that("summary() produces all observed", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    activation_datetime = tag(example_ato)$activation_datetime[1:5]
+  )
+  x <- make_obs(
+    datetime = rep(Sys.time(), 5),
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1:5],
+    terminal = c(rep(FALSE, 5)),
+    tz = "America/Halifax"
+  )
+
+  test_ato <- init_ato(
+    tag = ta,
+    obs = x
+  )
+
+  tags <- get_tag(test_ato)
+
+  expect_output(
+    summary(tags),
+    " - All observed",
+    fixed = TRUE
+  )
+})
+# ------ end summary() tests for ATO_tag ------
 # # TESTS END HERE ------
 # # ---------------------
 
