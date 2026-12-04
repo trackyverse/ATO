@@ -224,6 +224,11 @@ make_dep <- function(
 
   tbl <- .check_tbl_argument(tbl)
 
+  # BH: right now valid is hardcoded as TRUE here in summary() for ATO_dep
+  # we check if any of valid are FALSE and if so calculate the percent.
+  # becasue of the hardcoded value here I don't think this will work for summary
+  # unless a match fucntion changes this when init_ato() and I am missing
+  # something here.
   output <- data.frame(
     deploy_datetime = deploy_datetime,
     recover_datetime = recover_datetime,
