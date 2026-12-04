@@ -306,7 +306,7 @@ setMethod("summary", "ATO_obs", function(object) {
   cat(" - ", nrow(object), " observations\n", sep = "")
 
   if (tag_check | ani_check) {
-    stray_link <- rep(FALSE, nrow(object))
+    stray_link <- rep(TRUE, nrow(object))
     if (!tag_check & ani_check) {
       stray_link <- stray_link & is.na(object$ani_match)
     } else {
@@ -321,7 +321,7 @@ setMethod("summary", "ATO_obs", function(object) {
       cat(
         " - ",
         sum(stray_link),
-        " stray observations",
+        " stray observation",
         .s(sum(stray_link)),
         " (",
         .dyn_round(sum(stray_link) / nrow(object) * 100, 3),
