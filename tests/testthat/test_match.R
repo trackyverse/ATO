@@ -1034,6 +1034,64 @@ test_that(".match_det_dep_datatable returns expected values", {
   expect_equal(x@dep$n_beacon_det, 549)
 })
 
+# ------ start of BH's tests ------
+test_that("match_update() when ATO_debug", {
+  ato_debug(TRUE)
+
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5)
+  )
+
+  ob <- make_obs(
+    datetime = rep(Sys.time(), 8),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = rep(FALSE, 8),
+    tz = "Europe/Copenhagen"
+  )
+  x <- init_ato(
+    ani = an,
+    obs = ob
+  )
+  expect_message(
+    match_update(x),
+    "M: Matching @obs to @ani...|
+      M: 1 valid animal has no valid observations.|
+      M: Matching @obs to @ani took 0.001s"
+  )
+
+  # reset debug
+  ato_debug(FALSE)
+})
+
+test_that("update_match() makes ani_match NULL when @ani slot isn't present", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+
+  ob <- make_obs(
+    datetime = rep(Sys.time(), 8),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = rep(FALSE, 8),
+    ani_match = c(rep(1, 4), 2, 3, 4, 5),
+    tz = "Europe/Copenhagen"
+  )
+  update
+  x <- init_ato(
+    obs = ob,
+    tag = ta
+  )
+
+  x@obs$ani_match <- 1
+
+  expect_true(
+    is.null(match_update(x)@obs$ani_match)
+  )
+})
 
 # # TESTS END HERE ------
 # # ---------------------

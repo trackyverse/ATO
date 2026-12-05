@@ -31,9 +31,9 @@ set it to. See the code inside \code{\link{init_ato}} for an example.
 old_match_immediate <- ato_match_immediate()
 ato_match_immediate(FALSE)
 x <- init_ato(ani = ani(example_ato),
-             tag = tag(example_ato),
-             det = det(example_ato),
-             dep = dep(example_ato))
+              tag = tag(example_ato),
+              det = det(example_ato),
+              dep = dep(example_ato))
 x <- match_update(x)
 
 # clean up
