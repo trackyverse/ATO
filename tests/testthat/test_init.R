@@ -26,6 +26,32 @@ test_that("init_ato makes an ATO identical to example_ato", {
   expect_equal(tag(x), tag(example_ato))
 })
 
+test_that("init_ato() errors properly when provided the wrong class", {
+  expect_error(
+    init_ato(
+      ani = "ani",
+      dep = dep(example_ato),
+      det = det(example_ato),
+      tag = tag(example_ato)
+    ),
+    "You have supplied the following argument `ani` with the wrong class `character` which needs to be an `ATO_ani` class. Please see ?make_*().",
+    fixed = TRUE
+  )
+})
+
+test_that("init_ato() errors properly when provided the wrong class for > 1 arg", {
+  expect_error(
+    init_ato(
+      ani = "ani",
+      dep = "dep",
+      det = det(example_ato),
+      tag = tag(example_ato)
+    ),
+    "You have supplied the following argument `ani` with the wrong class `character` which needs to be an `ATO_ani` class. Please see ?make_*().\nYou have supplied the following argument `dep` with the wrong class `character` which needs to be an `ATO_dep` class. Please see ?make_*().",
+    fixed = TRUE
+  )
+})
+
 
 test_that("init_ato handles observations", {
   # o <- make_obs(
