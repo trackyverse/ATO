@@ -43,6 +43,41 @@ init_ato <- function(ani, dep, det, obs, tag, silent = FALSE) {
     pkg = list()
   )
 
+  supplied_args <- intersect(
+    names(match.call()),
+    c(
+      "ani",
+      "dep",
+      "det",
+      "obs",
+      "tag"
+    )
+  )
+  errs <- character()
+
+  for (ar in supplied_args) {
+    val <- get(ar)
+    cls <- class(val)
+
+    if (!any(grepl("^ATO_", cls))) {
+      errs <- c(
+        errs,
+        paste0(
+          "You have supplied the following argument `",
+          ar,
+          "` with the wrong class `",
+          cls[1],
+          "` which needs to be an `ATO_",
+          ar,
+          "` class. Please see ?make_*()."
+        )
+      )
+    }
+  }
+  if (length(errs)) {
+    stop(paste(errs, collapse = "\n"), call. = FALSE)
+  }
+
   table_type(ato) <- ato_table_type_global()
 
   old_match_immediate <- ato_match_immediate(silent = TRUE)
