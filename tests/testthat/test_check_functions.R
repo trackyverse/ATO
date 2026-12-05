@@ -182,7 +182,7 @@ test_that(".check_dup_match_base() if it errors properly", {
 })
 # ----- end test .check_dup_match_base() -------
 # ----- start test .check_dup_match_datatable() -------
-test_that("..check_dup_match_datatable() errors properly", {
+test_that(".check_dup_match_datatable() errors properly", {
   x <- c(1, 1, 1, 2, 3, 4)
   y <- c(1, 2, 4, 1, 3, 1)
   label_x <- "det"
