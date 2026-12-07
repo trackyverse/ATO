@@ -1035,7 +1035,8 @@ test_that(".match_det_dep_datatable returns expected values", {
 })
 
 # ------ start of BH's tests ------
-test_that("match_update() when ATO_debug", {
+# ------ test match_update() on @obs slot -----
+test_that("match_update() when ATO_debug is TRUE for @obs and @tag slot", {
   ato_debug(TRUE)
 
   an <- make_ani(
@@ -1066,7 +1067,7 @@ test_that("match_update() when ATO_debug", {
   ato_debug(FALSE)
 })
 
-test_that("update_match() makes ani_match NULL when @ani slot isn't present", {
+test_that("update_match() makes ani_match NULL when @ani slot isn't present but @obs is", {
   ta <- make_tag(
     transmitter = tag(example_ato)$transmitter[1:5],
     animal = ani(example_ato)$animal[1]
@@ -1080,7 +1081,7 @@ test_that("update_match() makes ani_match NULL when @ani slot isn't present", {
     ani_match = c(rep(1, 4), 2, 3, 4, 5),
     tz = "Europe/Copenhagen"
   )
-  update
+
   x <- init_ato(
     obs = ob,
     tag = ta
@@ -1093,6 +1094,515 @@ test_that("update_match() makes ani_match NULL when @ani slot isn't present", {
   )
 })
 
+test_that("update_match() makes terminal_* NULL when @obs isn't present but ani is", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5)
+  )
+
+  x <- init_ato(
+    ani = an,
+    tag = ta
+  )
+
+  x@ani$terminal_location <- "Black Bay"
+  x@ani$terminal_datetime <- as.POSIXct("2026-12-06 08:00:00")
+  x@ani$terminal_lat <- 46.32332
+  x@ani$terminal_lon <- -71.032302
+
+  expect_true(
+    is.null(match_update(x)@ani$terminal_location)
+  )
+  expect_true(
+    is.null(match_update(x)@ani$terminal_datetime)
+  )
+  expect_true(
+    is.null(match_update(x)@ani$terminal_lat)
+  )
+  expect_true(
+    is.null(match_update(x)@ani$terminal_lon)
+  )
+})
+
+# ------ test match_update() on @ani slot -----
+
+test_that("match_update() when ATO_debug is TRUE for @tag and @ani slot", {
+  ato_debug(TRUE)
+
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5)
+  )
+
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+
+  x <- init_ato(
+    ani = an,
+    tag = ta
+  )
+  expect_message(
+    match_update(x),
+    "M: Matching @ani to @tag...|
+      M: 4 valid animals have no valid tags.|
+      M: Matching @ani to @tag took 0.036s"
+  )
+
+  # reset debug
+  ato_debug(FALSE)
+})
+
+test_that("update_match() makes n_tag NULL when @tag slot isn't present but @ani is", {
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5)
+  )
+
+  x <- init_ato(
+    ani = an
+  )
+
+  x@ani$n_tag <- c(5, rep(0, 4))
+
+  expect_true(
+    is.null(match_update(x)@ani$n_tag)
+  )
+})
+# ------ test match_update() on @tag slot -----
+test_that("match_update() when ATO_debug is TRUE for @tag and @obs slot", {
+  ato_debug(TRUE)
+
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+
+  ob <- make_obs(
+    datetime = rep(Sys.time(), 8),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = rep(FALSE, 8),
+    ani_match = c(rep(1, 4), 2, 3, 4, 5),
+    tz = "Europe/Copenhagen"
+  )
+
+  x <- init_ato(
+    obs = ob,
+    tag = ta
+  )
+  expect_message(
+    match_update(x),
+    "M: Matching @obs to @tag...|
+      M: 1 valid tag has no valid observations.|
+       M: Matching @obs to @tag took 0.031s"
+  )
+
+  # reset debug
+  ato_debug(FALSE)
+})
+
+test_that("update_match() makes n_obs NULL when @obs slot isn't present but @ani is", {
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5)
+  )
+
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+
+  x <- init_ato(
+    tag = ta,
+    ani = an
+  )
+
+  x@ani$n_obs <- c(5, rep(0, 4))
+
+  expect_true(
+    is.null(match_update(x)@ani$n_obs)
+  )
+})
+
+test_that("update_match() makes n_obs NULL when @obs slot isn't present but @tag is", {
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1],
+    activation_datetime = as.POSIXct("2026-12-06 22:00:00", tz = "UTC")
+  )
+
+  x <- init_ato(
+    tag = ta
+  )
+
+  x@tag$n_obs <- c(5, rep(0, 4))
+
+  expect_true(
+    is.null(match_update(x)@tag$n_obs)
+  )
+})
+
+
+test_that("update_match() makes n_tag NULL when @tag slot isn't present but @obs is", {
+  ob <- make_obs(
+    datetime = rep(Sys.time(), 8),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = rep(FALSE, 8),
+    ani_match = c(rep(1, 4), 2, 3, 4, 5),
+    tz = "Europe/Copenhagen"
+  )
+
+  x <- init_ato(
+    obs = ob
+  )
+
+  x@obs$tag_match <- c(5, rep(0, 3))
+
+  expect_true(
+    is.null(match_update(x)@obs$tag_match)
+  )
+})
+
+# ------ test match_update() on @det slot -----
+test_that("match_update() when ATO_debug is TRUE for @tag and @det slot", {
+  ato_debug(TRUE)
+
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+  de <- make_det(
+    datetime = rep(round(Sys.time()), 10),
+    receiver_serial = letters[1:10],
+    transmitter = tag(example_ato)$transmitter[1:5],
+    tz = "Europe/Copenhagen"
+  )
+
+  x <- init_ato(
+    det = de,
+    tag = ta
+  )
+  expect_message(
+    match_update(x),
+    "M: Matching @det to @tag...|
+       M: Matching @det to @tag took 0.037s"
+  )
+
+  # reset debug
+  ato_debug(FALSE)
+})
+
+test_that("update_match() makes tag, tag_match, animal, and ani_match NULL 
+when @tag slot isn't present but @det is", {
+  de <- make_det(
+    datetime = rep(round(Sys.time()), 10),
+    receiver_serial = letters[1:10],
+    transmitter = tag(example_ato)$transmitter[1:5],
+    tz = "Europe/Copenhagen"
+  )
+  x <- init_ato(
+    det = de
+  )
+
+  x@det$tag_match <- c(5, rep(0, 4))
+  x@det$ani_match <- c(5, rep(0, 4))
+  x@det$animal <- ani(example_ato)$animal[1]
+
+  expect_true(
+    is.null(match_update(x)@det$tag_match)
+  )
+  expect_true(
+    is.null(match_update(x)@det$ani_match)
+  )
+  expect_true(
+    is.null(match_update(x)@det$animal)
+  )
+  expect_true(
+    is.null(match_update(x)@det$animal)
+  )
+})
+
+test_that("update_match() makes n_det NULL when 
+when @det slot isn't present but @ani and @tag is", {
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5)
+  )
+
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1]
+  )
+
+  x <- init_ato(
+    tag = ta,
+    ani = an
+  )
+
+  x@ani$n_det <- c(5, rep(0, 4))
+  x@tag$n_det <- c(5, rep(0, 4))
+
+  expect_true(
+    is.null(match_update(x)@ani$n_det)
+  )
+  expect_true(
+    is.null(match_update(x)@tag$n_det)
+  )
+})
+
+test_that("match_update() when ATO_debug is TRUE for @dep and @det slot", {
+  ato_debug(TRUE)
+
+  de <- make_det(
+    datetime = rep(round(Sys.time()), 10),
+    receiver_serial = letters[1:10],
+    transmitter = tag(example_ato)$transmitter[1:5],
+    tz = "Europe/Copenhagen"
+  )
+
+  depl <- make_dep(
+    deploy_datetime = as.POSIXct("2000-01-01 00:00:00"),
+    recover_datetime = as.POSIXct("2025-01-01 00:00:00"),
+    receiver_serial = dep(example_ato)$receiver_serial[2],
+    tz = tzone(example_ato)
+  )
+
+  x <- init_ato(
+    det = de,
+    dep = depl
+  )
+  expect_message(
+    match_update(x),
+    "M: Matching @dep to @det...|
+      M: 10 valid detections (from 10 receivers) do not match receivers listed in @dep, or fall outside their deployment periods (orphan detections).|
+      M: 10 valid detections (from 5 transmitters) do not match transmitters listed in @dep, or fall outside their active times, but @tag not yet matched.|
+      M: 1 valid receiver deployment has no valid detections.| 
+      M: Matching @dep to @det took 0.008s"
+  )
+
+  # reset debug
+  ato_debug(FALSE)
+})
+
+test_that("match_update() makes n_det and n_beacon_det NULL when 
+when @det slot isn't present but @dep is", {
+  depl <- make_dep(
+    deploy_datetime = as.POSIXct("2000-01-01 00:00:00"),
+    recover_datetime = as.POSIXct("2025-01-01 00:00:00"),
+    receiver_serial = dep(example_ato)$receiver_serial[2],
+    tz = tzone(example_ato)
+  )
+
+  x <- init_ato(
+    dep = depl
+  )
+
+  x@dep$n_det <- c(5)
+  x@dep$n_beacon_det <- c(5)
+
+  expect_true(
+    is.null(match_update(x)@dep$n_det)
+  )
+  expect_true(
+    is.null(match_update(x)@dep$n_beacon_det)
+  )
+})
+# ------ end tests for match_update() -------
+# ------ start tests for .match_obs_tag () ------
+test_that(".match_obs_tag() error when multiple terminal datetimes provided.", {
+  # make_obs() stops this from happening so we can create our make_obs and it will
+  # error. We could possibly remove stop on line 675 of match_functions.R as
+  # it is never touched and can't be reached as you can't make an ATO object
+  # that results in this unless I make one and then manipulate it. One sec.
+  expect_error(
+    make_obs(
+      datetime = c(
+        rep(as.POSIXct("2026-12-07 08:00:00", tz = "Europe/Copenhagen"), 4),
+        rep(as.POSIXct("2026-12-07 12:00:00", tz = "Europe/Copenhagen"), 4)
+      ),
+      transmitter = tag(example_ato)$transmitter[1:4],
+      animal = ani(example_ato)$animal[1:4],
+      terminal = c(TRUE, FALSE, FALSE, TRUE, rep(TRUE, 4)),
+      ani_match = c(rep(1, 4), 2, 3, 4, 5),
+      tz = "Europe/Copenhagen"
+    ),
+    "Transmitters R64K-4450 and R64K-4453 have more than one terminal observation. Transmitters and animals must be terminated only once.",
+    fixed = TRUE
+  )
+
+  # here is my one sec solution :)
+  ob <- make_obs(
+    datetime = c(
+      rep(as.POSIXct("2026-12-07 12:00:00", tz = "Europe/Copenhagen"), 8)
+    ),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = c(rep(FALSE, 8)),
+    ani_match = c(rep(1, 4), 2, 3, 4, 5),
+    tz = "Europe/Copenhagen"
+  )
+  # split apart the example ATO
+  ani <- get_ani(example_ato)
+  dep <- get_dep(example_ato)
+  det <- get_det(example_ato)
+  tag <- get_tag(example_ato)
+
+  # and now use the parts to build a new ato
+  x <- init_ato(
+    ani = ani,
+    dep = dep,
+    det = det,
+    tag = tag,
+    obs = ob
+  )
+
+  x@obs$terminal <- c(TRUE, FALSE, FALSE, TRUE, rep(TRUE, 4))
+
+  expect_error(
+    .match_obs_tag(x),
+    "more than one terminal datetime found for tag R64K-4450",
+    fixed = TRUE
+  )
+})
+
+test_that(".match_obs_tag() errors when tag release time and terminal time are the same", {
+  # split apart the example ATO
+  ani <- get_ani(example_ato)
+  dep <- get_dep(example_ato)
+  det <- get_det(example_ato, )
+  tag <- get_tag(example_ato)
+  ob <- make_obs(
+    datetime = c(
+      rep(as.POSIXct("2026-12-06 12:00:00", tz = "Europe/Copenhagen"), 8)
+    ),
+    transmitter = tag(example_ato)$transmitter[1:4],
+    animal = ani(example_ato)$animal[1:4],
+    terminal = c(rep(FALSE, 8)),
+    ani_match = c(rep(1, 4), 2, 3, 4, 5),
+    tz = "Europe/Copenhagen"
+  )
+  # and now use the parts to build a new ato
+  x <- init_ato(
+    ani = ani,
+    dep = dep,
+    det = det,
+    tag = tag,
+    obs = ob
+  )
+
+  x@tag$activation_datetime <- rep(
+    as.POSIXct("2026-12-07 08:00:00", tz = "Europe/Copenhagen"),
+    60
+  )
+  x@tag$terminal_datetime <- rep(
+    as.POSIXct("2026-12-07 11:00:00", tz = "Europe/Copenhagen"),
+    60
+  )
+  x@obs$terminal <- c(TRUE, FALSE, FALSE, TRUE, rep(FALSE, 4))
+  x@tag$release_datetime <- rep(
+    as.POSIXct("2026-12-07 09:00:00", tz = "Europe/Copenhagen"),
+    60
+  )
+  # BH: I don't know how to enter the stop for .match_obs_tag() on line
+  # 692 and 699.
+  # .match_obs_tag(x)
+})
+# ------- end tests for .match_obs_tag() -----
+# ------- start tests for .match_dep_det_datatable() ------
+test_that(".match_dep_det_datatable() grabs key from det when present", {
+  ato_table_type_global("data.table")
+
+  dets <- make_det(
+    datetime = det(example_ato)$datetime[1:10],
+    receiver_serial = det(example_ato)$receiver_serial[1:5],
+    transmitter = tag(example_ato)$transmitter[1:5],
+    tz = "Europe/Copenhagen",
+    tbl = "data.table"
+  )
+
+  deploy <- make_dep(
+    deploy_datetime = as.POSIXct("2000-01-01 00:00:00"),
+    recover_datetime = as.POSIXct("2025-01-01 00:00:00"),
+    receiver_serial = dep(example_ato)$receiver_serial[1:5],
+    tz = tzone(example_ato),
+    tbl = "data.table"
+  )
+  ta <- make_tag(
+    transmitter = tag(example_ato)$transmitter[1:5],
+    animal = ani(example_ato)$animal[1],
+    tbl = "data.table"
+  )
+  an <- make_ani(
+    animal = ani(example_ato)$animal[1:5],
+    release_datetime = ani(example_ato)$release_datetime[1:5],
+    n_obs = c(1:5),
+    tbl = "data.table"
+  )
+
+  test_ato <- init_ato(
+    det = dets,
+    dep = deploy,
+    tag = ta,
+    ani = an
+  )
+
+  # I don't know how to build this to result in having a key and matching
+  data.table::haskey(x@det)
+  data.table::key(test_ato@det)
+
+  ato_table_type_global("data.frame")
+})
+# ------- start of tests for ato_match_immediate() ------
+
+test_that("ato_match_immediate() errors when value is > 1", {
+  expect_error(
+    ato_match_immediate(value = c(FALSE, TRUE)),
+    "value must be a length of 1.",
+    fixed = TRUE
+  )
+})
+
+test_that("ato_match_immediate() errors when value is > 1", {
+  expect_error(
+    ato_match_immediate(value = "TRUE"),
+    "value must be logical.",
+    fixed = TRUE
+  )
+})
+
+test_that("ato_match_immediate() when silent = FALSE produces correct message", {
+  expect_message(
+    ato_match_immediate(value = TRUE, silent = FALSE),
+    "M: Automatic matching resumed.",
+    fixed = TRUE
+  )
+})
+
+test_that("ato_match_immediate() when silent = FALSE produces correct message", {
+  expect_message(
+    ato_match_immediate(value = FALSE, silent = FALSE),
+    "M: Automatic matching paused. Use match_update() to force matching when desired.",
+    fixed = TRUE
+  )
+
+  # need to reset this at the end of the test otherwise this cascades into
+  # other tests
+  ato_match_immediate(value = TRUE, silent = FALSE)
+})
+# ----- end tests for ato_match_immediate() ------
 # # TESTS END HERE ------
 # # ---------------------
 
