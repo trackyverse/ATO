@@ -158,9 +158,12 @@ match_update <- function(x, silent = FALSE) {
       if (!is.null(x@det$ani_match)) {
         x@det$ani_match <- NULL
       }
+      # BH: I don't think the below if statement
+      # is needed as two statement above we do the same thing
       if (!is.null(x@det$animal)) {
         x@det$animal <- NULL
       }
+      # This book marks the above statement as not needed?
     }
     if (has(x, "tag")) {
       if (!is.null(x@tag$n_det)) {
@@ -1450,7 +1453,7 @@ ato_match_immediate <- function(value = TRUE, silent = FALSE) {
     return(getOption("ATO_match_immediate", default = TRUE))
   } else {
     if (length(value) != 1) {
-      stop("value must of length 1.", call. = FALSE)
+      stop("value must be a length of 1.", call. = FALSE)
     }
     if (!is.logical(value)) {
       stop("value must be logical.", call. = FALSE)
