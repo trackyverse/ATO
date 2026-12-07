@@ -1560,8 +1560,8 @@ test_that(".match_dep_det_datatable() grabs key from det when present", {
   )
 
   # I don't know how to build this to result in having a key and matching
-  data.table::haskey(x@det)
-  data.table::key(test_ato@det)
+  # data.table::haskey(x@det)
+  # data.table::key(test_ato@det)
 
   ato_table_type_global("data.frame")
 })
