@@ -53,6 +53,7 @@ init_ato <- function(ani, dep, det, obs, tag, silent = FALSE) {
       "tag"
     )
   )
+
   errs <- character()
 
   for (ar in supplied_args) {
@@ -76,6 +77,29 @@ init_ato <- function(ani, dep, det, obs, tag, silent = FALSE) {
   }
   if (length(errs)) {
     stop(paste(errs, collapse = "\n"), call. = FALSE)
+  }
+
+  # grab previous table table
+  previous_table_type <- ato_table_type_global()
+
+  # grab the table type of every single argument
+  supplied_table_types <- lapply(supplied_args, function(arg) {
+    table_type(get(arg))
+  })
+  # if stament if supplied args is greater than 0 and all are data.ftable
+  # then set
+  if (
+    length(supplied_args) > 0 &&
+      all(unlist(supplied_table_types) %in% "data.table")
+  ) {
+    ato_table_type_global("data.table")
+  }
+  # if stament if supplied args is greater than 0 and all are tibble
+  # then set
+  if (
+    length(supplied_args) > 0 && all(unlist(supplied_table_types) %in% "tibble")
+  ) {
+    ato_table_type_global("tibble")
   }
 
   table_type(ato) <- ato_table_type_global()
@@ -102,6 +126,13 @@ init_ato <- function(ani, dep, det, obs, tag, silent = FALSE) {
 
   if (old_match_immediate) {
     ato <- match_update(ato, silent = silent)
+  }
+  # reset before returning back to data.frame - but this is kind of annoying
+  # because if you set this globally then it will always return back to data.frame
+  if (
+    length(table_type(ato)) > 0 && !(table_type(ato) %in% previous_table_type)
+  ) {
+    on.exit(ato_table_type_global(previous_table_type))
   }
 
   return(ato)
