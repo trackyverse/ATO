@@ -52,6 +52,35 @@ test_that("init_ato() errors properly when provided the wrong class for > 1 arg"
   )
 })
 
+# test_that("init_ato() properly recongizes when every obj is data.table and resets to default", {
+#   ani_df <- as.data.frame(ani(example_ato))
+#   dep_df <- as.data.frame(dep(example_ato))
+
+#   # ----- make data.table ani object -----
+#   ani_dt <- make_ani(
+#     animal = ani_df$animal,
+#     release_datetime = ani_df$release_datetime,
+#     tbl = "data.table"
+#   )
+
+#   # ----- make data.table dep object ----
+#   dep_dt <- make_dep(
+#     deploy_datetime = dep_df$deploy_datetime,
+#     recover_datetime = dep_df$recover_datetime,
+#     tbl = "data.table"
+#   )
+#   #> Warning: Duplicated rows (1, 2, 3, 4, 5 and 12 others) detected in @dep. Expect
+#   #> issues downstream.
+
+#   test_ato_dt <- init_ato(ani = ani_dt, dep = dep_dt) |>
+#     suppressWarnings() |>
+#     suppressMessages()
+
+#   expect_equal(
+#     ato_table_type_global(),
+#     "data.frame"
+#   )
+# })
 
 test_that("init_ato handles observations", {
   # o <- make_obs(
